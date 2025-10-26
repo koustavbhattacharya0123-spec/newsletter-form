@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Plants & Life Newsletter</title>
+<style>
+body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin:0; padding:0; background:transparent; }
+#pl-news-card { max-width:300px; margin:auto; padding:16px; background:#fff; border-radius:12px; box-shadow:0 8px 22px rgba(0,0,0,0.08); text-align:center; }
+#pl-news-card h3 { color:#1b5e20; font-size:18px; margin-bottom:8px; }
+#pl-news-card p { color:#4b4b4b; font-size:13px; margin-bottom:12px; }
+#pl-news-card input { width:88%; padding:10px 12px; border:1px solid #cfe9d3; border-radius:8px; margin-bottom:12px; font-size:14px; outline:none; }
+#pl-news-card button { width:92%; padding:11px; border-radius:8px; border:none; background:#2e7d32; color:#fff; font-weight:600; cursor:pointer; font-size:14px; }
+#pl-news-card button:hover { background:#25632a; }
+#pl-msg { font-size:13px; min-height:20px; margin-top:12px; }
+</style>
+</head>
+<body>
+<div id="pl-news-card">
+  <h3>Get Plant Tips in Your Inbox</h3>
+  <p>Join our community for weekly plant care tips & ideas.</p>
+  <input id="pl-email" type="email" placeholder="Enter your email">
+  <button id="pl-sub-btn">Subscribe</button>
+  <p id="pl-msg"></p>
+</div>
+
+<script>
+(function(){
+  var webAppURL = "https://script.google.com/macros/s/AKfycbzRZ5ZyqN9gvhpSonf-UgvEhr0XMwPlEz9AAcs6qE2c2guAWfw-Ru6hAVxfrDN5VfzikQ/exec";
+  var emailEl = document.getElementById('pl-email');
+  var btn = document.getElementById('pl-sub-btn');
+  var msg = document.getElementById('pl-msg');
+
+  function showMessage(text, color){
+    msg.style.color = color || '#2e7d32';
+    msg.innerHTML = text;
+  }
+
+  function validateEmail(email){
+    var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  }
+
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    var email = (emailEl.value || '').trim();
+    if(!email){ showMessage('Please enter your email.', '#e53935'); return; }
+    if(!validateEmail(email)){ showMessage('Please enter a valid email address.', '#e53935'); return; }
+
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    showMessage('Submitting...', '#666');
+
+    var fd = new FormData();
+    fd.append('email', email);
+
+    fetch(webAppURL, { method: 'POST', body: fd })
+      .then(resp => resp.json())
+      .then(data => {
+        if(data && data.result === 'success'){
+          showMessage('Thank you for subscribing! 🌱<br><a href="https://www.youtube.com/@PlantsAndLife" target="_blank" style="color:#2e7d32;text-decoration:underline;">Visit our YouTube channel</a>');
+          emailEl.value = '';
+        } else {
+          showMessage('Subscription failed. Please try again later.', '#e53935');
+        }
+      })
+      .catch(()=>{ showMessage('Subscription failed. Please try again later.', '#e53935'); })
+      .finally(()=>{ btn.disabled = false; btn.style.opacity = '1'; });
+  });
+})();
+</script>
+</body>
+</html>
